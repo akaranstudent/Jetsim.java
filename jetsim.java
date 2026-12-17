@@ -1,4 +1,9 @@
 import java.util.Scanner;
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 
 /*   
 Commenter: William Xiong   
@@ -153,6 +158,50 @@ public void setPlayerLocation(DeploymentLocation location)
     /** @param active whether the flight should remain active */
     public void setFlightActive(boolean active) {
         flightActive = active;
+    }
+
+    // ===== AI-WRITTEN (yellow zone): Gson save/load. Run it, read it, change it, then log it. =====
+
+    /** Saves the banked points to save.json using Gson. */
+    public void saveProgress() {
+        Gson gson = new Gson();                                  // Gson converts Java data to JSON text
+        try (FileWriter writer = new FileWriter("save.json")) {  // opens the file, closes it automatically
+            gson.toJson(getBankedPoints(), writer);              // writes the banked points into the file
+        } catch (IOException e) {                                // runs if the file can't be written
+            System.out.println("Could not save your progress.");
+        }
+    }
+
+    /** Loads the banked points from save.json if the file exists. */
+    public void loadProgress() {
+        Gson gson = new Gson();                                  // Gson converts JSON text back to Java data
+        try (FileReader reader = new FileReader("save.json")) {  // opens the file, closes it automatically
+            Integer saved = gson.fromJson(reader, Integer.class); // reads the number; null if the file is empty
+            if (saved != null) {                                 // only use it if something was actually read
+                setBankedPoints(saved);                          // restores the banked points
+            }
+        } catch (IOException e) {                                // runs on the first play, when no file exists yet
+            System.out.println("No saved progress found. Starting fresh.");
+        } catch (JsonParseException e) {                         // runs if the file's contents are damaged
+            System.out.println("Save file was damaged. Starting fresh.");
+        }
+    }
+
+    // ===== end of AI-written section =====
+
+    /** Prints an explosion stored in a 2D array. */
+    public void printExplosion() {
+        String[][] blast = {                          // each inner array is one row
+            {"\\", " ", "|", " ", "/"},               // top of the blast
+            {"-",  "-", "*", "-", "-"},               // center of the blast
+            {"/",  " ", "|", " ", "\\"}               // bottom of the blast
+        };
+        for (String[] row : blast) {                  // go through each row
+            for (String piece : row) {                // go through each piece in the row
+                System.out.print(piece);              // print it on the same line
+            }
+            System.out.println();                     // move to the next line
+        }
     }
 
     /** Displays the jet's current information and deployment location. */
@@ -320,6 +369,8 @@ public void flightDecision(Scanner scanner) {
 
         displayInfo();
 
+        saveProgress();   // AI-assisted (yellow zone): saves banked points to save.json
+
         System.out.println("Final Points: " + getBankedPoints());
     }
 
@@ -399,6 +450,8 @@ public void flightDecision(Scanner scanner) {
 
                     setNumBombs(getNumBombs() - 1);
                     setEnemiesDestroyed(getEnemiesDestroyed() + 1);
+                    // Shows the explosion for the destroyed enemy.
+                    printExplosion();
                     setPoints(getPoints() + 100);
 
                     System.out.println("You destroy the enemy ground installation.");
@@ -448,6 +501,8 @@ public void flightDecision(Scanner scanner) {
                     else {
 
                         setEnemiesDestroyed(getEnemiesDestroyed() + 1);
+                        // Shows the explosion for the destroyed enemy.
+                        printExplosion();
                         setPoints(getPoints() + 175);
 
                         System.out.println("You destroy the anti-air installation.");
@@ -503,6 +558,8 @@ public void flightDecision(Scanner scanner) {
 
                 setNumMissiles(getNumMissiles() - 1);
                 setEnemiesDestroyed(getEnemiesDestroyed() + 1);
+                // Shows the explosion for the destroyed enemy.
+                printExplosion();
                 setPoints(getPoints() + 100);
 
                 System.out.println("You engage the enemy aircraft successfully.");
@@ -515,6 +572,8 @@ public void flightDecision(Scanner scanner) {
                 if (dogfightResult == 1) {
 
                     setEnemiesDestroyed(getEnemiesDestroyed() + 1);
+                    // Shows the explosion for the destroyed enemy.
+                    printExplosion();
                     setPoints(getPoints() + 200);
 
                     System.out.println("You win in a dogfight.");

@@ -135,6 +135,8 @@ while (!choice2.equals("coastal base") && !choice2.equals("desert base") && !cho
 
        // Sets the selected location for the player's jet.
        playerJet.setPlayerLocation(playerLocation);
+        // Loads saved banked points into the chosen jet before the game loop starts.
+        playerJet.loadProgress();
         playerJet.displayInfo();
         // Dynamic game loop controlled by the flightActive boolean
         while (playerJet.isFlightActive()) {
