@@ -1,4 +1,5 @@
 
+import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
@@ -23,11 +24,15 @@ public class SimRunner {
 
         System.out.println("Please enter the name of a jet to fly:");
 
-        // Polymorphism: different aircraft stored in a JetSim array.
-        JetSim[] jets = {a10, f16, f18};
+        // Stores the aircraft in an ArrayList using their shared parent class.
+        ArrayList<JetSim> jets = new ArrayList<JetSim>();
+        jets.add(a10);
+        jets.add(f16);
+        jets.add(f18);
 
-        for (int i = 0; i < jets.length; i++) {
-            jets[i].displayInfo();
+        // Each jet displays its own information through the parent class reference.
+        for (int i = 0; i < jets.size(); i++) {
+            jets.get(i).displayInfo();
             System.out.println("");
         }
 
@@ -62,7 +67,6 @@ public class SimRunner {
         /**
          * Creates the deployment locations available to the player.
          */
-        // QUESTION: Why did you choose these specific chances for the deployment locations?
         DeploymentLocation coastalBase = new DeploymentLocation("Coastal Base", 3);
         DeploymentLocation desertBase = new DeploymentLocation("Desert Base", 10, 30, 45, 4);
         DeploymentLocation mountainBase = new DeploymentLocation("Mountain Base", 20, 30, 40, 5);
@@ -74,16 +78,6 @@ public class SimRunner {
         locations[2] = mountainBase;
 
         DeploymentLocation playerLocation;
-
-        // Primitive array created using new Type[size]
-        int[] missionQuotas = new int[locations.length];
-
-        // Enhanced for-each loop
-        int quotaIndex = 0;
-        for (DeploymentLocation location : locations) {
-            missionQuotas[quotaIndex] = location.getWinQuota();
-            quotaIndex++;
-        }
 
         /**
          * Tests the location methods using the created location array.
