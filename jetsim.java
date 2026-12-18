@@ -623,45 +623,31 @@ public class JetSim {
      * Postcondition: the player is prompted to continue or return, unless the flight has ended.
      * @param scanner reads the player's choice
      */
-    public void checkResources(Scanner scanner) { // fuel is able to reach negative values and the game will continue until the user decides to return to base or crash - Leo
-        if (!isFlightActive()) {
-            return;
-        }
-
-        if (getEnemiesDestroyed() >= playerLocation.getWinQuota()) {
-
-            System.out.println("You have destroyed enough enemies to complete the mission.");
-
-        }
-
-        if(getFuel() <=0){
-
-            System.out.println("You have run out of fuel and crashed before you could reach the airbase.");
-
-            gameOver();
-            return;
-        } 
-        // BUG: The warning says the player MUST return, but flightDecision() still accepts "continue", allowing the player to run out of fuel and crash.
-        //the choice for the user to continue and crash is a feature as otherwise the fuel cannot reach zero and crash basically garunteeing the players saftey.
-        else if (getFuel() <= 500) {
-
-            System.out.println("You are on the very last bit of fuel and MUST return to base.");
-
-            return;
-        }
-        else if (getFuel() < 1000) {
-
-            System.out.println("You are low on fuel and should return to base.");
-
-        }
-
-        if (getNumMissiles() <= 2 || getNumBombs() <= 2) {
-
-            System.out.println("You are low on missiles or bombs and should return to base.");
-
-        }
-
-        flightDecision(scanner);
-
+    public void checkResources(Scanner scanner) {
+    if (!isFlightActive()) {
+        return;
     }
+
+    if (getEnemiesDestroyed() >= playerLocation.getWinQuota()) {
+        System.out.println("You have destroyed enough enemies to complete the mission.");
+    }
+
+    if (getFuel() <= 0) {
+        System.out.println("You have run out of fuel and crashed before you could reach the airbase.");
+        gameOver();
+        return;
+    }
+    else if (getFuel() <= 500) {
+        System.out.println("You are on the very last bit of fuel and should return to base.");
+    }
+    else if (getFuel() < 1000) {
+        System.out.println("You are low on fuel and should return to base.");
+    }
+
+    if (getNumMissiles() <= 2 || getNumBombs() <= 2) {
+        System.out.println("You are low on missiles or bombs and should return to base.");
+    }
+
+    flightDecision(scanner);
+}
 }
