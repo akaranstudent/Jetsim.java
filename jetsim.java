@@ -1,3 +1,4 @@
+
 import java.util.Scanner;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
@@ -69,15 +70,25 @@ public class JetSim {
         enemiesDestroyed = 0;
     }
 
+    /**
+     * Returns a general description of the jet.
+     * Subclasses override this method with their own descriptions.
+     * @return a description of the jet
+     */
+    public String getDescription() {
+        return "A general-purpose military aircraft.";
+    }
 
-/**
- * Sets the player's current deployment location.
- * @param location the location selected by the player
- */
-public void setPlayerLocation(DeploymentLocation location)
-{
-    this.playerLocation = location;
-}
+
+    /**
+     * Sets the player's current deployment location.
+     * @param location the location selected by the player
+     */
+    public void setPlayerLocation(DeploymentLocation location)
+    {
+        this.playerLocation = location;
+    }
+
     // Getters
     /** @return the name of the jet */
     public String getJet() {
@@ -145,7 +156,7 @@ public void setPlayerLocation(DeploymentLocation location)
         points = pointTotal;
     }
 
-    /** @param bankedPointTotal the new banked point total */
+    /** @param bankedPointTotal the new banked points */
     public void setBankedPoints(int bankedPointTotal) {
         bankedPoints = bankedPointTotal;
     }
@@ -206,18 +217,19 @@ public void setPlayerLocation(DeploymentLocation location)
 
     /** Displays the jet's current information and deployment location. */
     public void displayInfo() {
-    System.out.println("");
-    System.out.println("Jet Name: " + getJet());
-    System.out.println("Number of Missiles: " + getNumMissiles());
-    System.out.println("Number of Bombs: " + getNumBombs());
-    System.out.println("Max Speed: " + getMaxSpeed() + " km/h");
-    System.out.println("Fuel: " + getFuel() + " liters");
+        System.out.println("");
+        System.out.println("Jet Name: " + getJet());
+        System.out.println("Description: " + getDescription());
+        System.out.println("Number of Missiles: " + getNumMissiles());
+        System.out.println("Number of Bombs: " + getNumBombs());
+        System.out.println("Max Speed: " + getMaxSpeed() + " km/h");
+        System.out.println("Fuel: " + getFuel() + " liters");
 
-    if (playerLocation != null) {
-        System.out.println("Deployment Location: " + playerLocation.getName());
-        System.out.println("Enemies Destroyed: " + getEnemiesDestroyed() + "/" + playerLocation.getWinQuota());
+        if (playerLocation != null) {
+            System.out.println("Deployment Location: " + playerLocation.getName());
+            System.out.println("Enemies Destroyed: " + getEnemiesDestroyed() + "/" + playerLocation.getWinQuota());
+        }
     }
-}
 
     /** Displays the current and banked points. */
     public void displayPoints() {
@@ -237,19 +249,19 @@ public void setPlayerLocation(DeploymentLocation location)
         int eventChance = (int)(Math.random() * 100) + 1;
 
         if (eventChance <= playerLocation.getAircraftChance()) {
-    enemyAircraft(scanner);
-} else if (eventChance <= playerLocation.getGroundChance()) {
-    enemyGround(scanner);
-} else if (eventChance <= playerLocation.getUnknownAircraftChance()) {
-    unknownAircraft(scanner);
-} else {
-    System.out.println("No events occurred during this part of the flight.");
-    ;
-}
-    // PRAISE: Using flightActive to control the main loop makes game termination clear and lets events such as crashing or ending the flight stop gameplay.
-if (isFlightActive()) {
-    checkResources(scanner);
-}
+            enemyAircraft(scanner);
+        } else if (eventChance <= playerLocation.getGroundChance()) {
+            enemyGround(scanner);
+        } else if (eventChance <= playerLocation.getUnknownAircraftChance()) {
+            unknownAircraft(scanner);
+        } else {
+            System.out.println("No events occurred during this part of the flight.");
+        }
+
+        // PRAISE: Using flightActive to control the main loop makes game termination clear and lets events such as crashing or ending the flight stop gameplay.
+        if (isFlightActive()) {
+            checkResources(scanner);
+        }
     }
 
 
@@ -258,39 +270,39 @@ if (isFlightActive()) {
      * Lets the player continue flying or return to base.
      * @param scanner reads the player's choice
      */
-public void flightDecision(Scanner scanner) {
+    public void flightDecision(Scanner scanner) {
 
-    String choice = "";
+        String choice = "";
 
-    while (!choice.equals("continue") && !choice.equals("return")) {
+        while (!choice.equals("continue") && !choice.equals("return")) {
 
-        System.out.print("Do you want to continue flying or return to base? Type continue or return: ");
+            System.out.print("Do you want to continue flying or return to base? Type continue or return: ");
 
-        choice = scanner.nextLine().toLowerCase().trim();
+            choice = scanner.nextLine().toLowerCase().trim();
 
-        if (!choice.equals("continue") && !choice.equals("return")) {
-            System.out.println("Invalid choice. Please type continue or return.");
+            if (!choice.equals("continue") && !choice.equals("return")) {
+                System.out.println("Invalid choice. Please type continue or return.");
+            }
+        }
+
+        if ("continue".equals(choice)) {
+
+            setFuel(getFuel() - 500);
+            // SUGGESTION: Consider extracting repeated loops into a helper method to reduce duplicated code and make it cleaner.
+            if (getFuel() <= 0) {
+                System.out.println("You have run out of fuel and crashed before you could reach the airbase.");
+
+                gameOver();
+                return;
+            }
+            displayInfo();
+            displayPoints();
+        }
+        else if ("return".equals(choice)) {
+
+            returnToBase(scanner);
         }
     }
-
-    if ("continue".equals(choice)) {
-
-    setFuel(getFuel() - 500);
-// SUGGESTION: Consider extracting repeated loops into a helper method to reduce duplicated code and make it cleaner.
-    if (getFuel() <= 0) {
-        System.out.println("You have run out of fuel and crashed before you could reach the airbase.");
-
-        gameOver();
-        return;
-    }
-  displayInfo();
-  displayPoints();
-    }
-    else if ("return".equals(choice)) {
-
-        returnToBase(scanner);
-    }
-}
 
     // Returns to base, banks points and has option to end game without risking points
     /**
@@ -365,6 +377,7 @@ public void flightDecision(Scanner scanner) {
         setFlightActive(false);
 
         System.out.println("");
+
         System.out.println("GAME OVER");
 
         displayInfo();
@@ -611,15 +624,16 @@ public void flightDecision(Scanner scanner) {
      * @param scanner reads the player's choice
      */
     public void checkResources(Scanner scanner) { // fuel is able to reach negative values and the game will continue until the user decides to return to base or crash - Leo
-if (!isFlightActive()) {
-    return;
-}
+        if (!isFlightActive()) {
+            return;
+        }
+
         if (getEnemiesDestroyed() >= playerLocation.getWinQuota()) {
 
             System.out.println("You have destroyed enough enemies to complete the mission.");
 
-
         }
+
         if(getFuel() <=0){
 
             System.out.println("You have run out of fuel and crashed before you could reach the airbase.");
@@ -633,23 +647,21 @@ if (!isFlightActive()) {
 
             System.out.println("You are on the very last bit of fuel and MUST return to base.");
 
-return;
+            return;
         }
         else if (getFuel() < 1000) {
 
             System.out.println("You are low on fuel and should return to base.");
 
-
         }
-         if (getNumMissiles() <= 2 || getNumBombs() <= 2) {
+
+        if (getNumMissiles() <= 2 || getNumBombs() <= 2) {
 
             System.out.println("You are low on missiles or bombs and should return to base.");
 
-
         }
 
-
-            flightDecision(scanner);
+        flightDecision(scanner);
 
     }
 }
